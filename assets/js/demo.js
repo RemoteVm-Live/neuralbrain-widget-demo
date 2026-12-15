@@ -71,24 +71,24 @@
   function buildTimeline(){
     if(!window.gsap)return null;
     const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const speed=reduced?0.01:1;
+    const motion=(duration)=>reduced?0:duration;
+    const wait=(duration)=>reduced?0.05:duration;
     const tl=gsap.timeline({paused:true,defaults:{ease:"power2.out"}});
     tl.call(()=>{resetMessages();setOpen(true);manuallyInteracted=false})
-      .to("#nb-widget-window",{duration:.42,opacity:1,y:0,scale:1},0)
-      .to("#nb-widget-toggle .nb-icon-chat",{duration:.18,opacity:0,scale:.5},0)
+      .to("#nb-widget-window",{duration:motion(.42),opacity:1,y:0,scale:1},0)
+      .to("#nb-widget-toggle .nb-icon-chat",{duration:motion(.18),opacity:0,scale:.5},0)
       .to("#nb-widget-toggle .nb-icon-close",{duration:.18,opacity:1,scale:1},0)
-      .to({}, {duration:0.65})
+      .to({}, {duration:wait(0.65)})
       .call(()=>typeIntoInput(demoQuestion))
-      .to({}, {duration:0.75})
+      .to({}, {duration:wait(0.75)})
       .call(()=>{addMessage(demoQuestion,"user");input.value=""})
-      .to({}, {duration:0.45})
+      .to({}, {duration:wait(0.45)})
       .call(()=>setTyping(true))
-      .to({}, {duration:1.9})
+      .to({}, {duration:wait(1.9)})
       .call(()=>{setTyping(false);addMessage("برای برنامه‌نویسی، بهتر است مدلی با پردازنده قدرتمند، رم کافی و حافظه SSD انتخاب کنید. این یک نمونه از کارت محصول در ویجت است:","bot")})
-      .to({}, {duration:0.35})
+      .to({}, {duration:wait(0.35)})
       .call(()=>addProductCard())
-      .to({}, {duration:3.2});
-    if(speed<1)tl.timeScale(1);
+      .to({}, {duration:wait(3.2)});
     tl.eventCallback("onComplete",()=>{playBtn.textContent="پخش مجدد"});
     return tl;
   }
