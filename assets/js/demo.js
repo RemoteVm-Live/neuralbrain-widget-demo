@@ -85,10 +85,13 @@
     messages.append(userRow,botRow,product);
     userBubble.textContent="";
     botBubble.textContent=answer;
+    userRow.style.display="none";
     userRow.style.opacity="0";
     userRow.style.transform="translateY(10px)";
+    botRow.style.display="none";
     botRow.style.opacity="0";
     botRow.style.transform="translateY(10px)";
+    product.style.display="none";
     product.style.opacity="0";
     product.style.transform="translateY(10px)";
     if(welcome){welcome.style.opacity="0";welcome.style.transform="translateY(8px)"}
@@ -132,6 +135,7 @@
       )
       .to(welcome,{opacity:1,y:0,duration:d(.32)})
       .to({}, {duration:.42})
+      .call(()=>{userRow.style.display="flex"})
       .to(userRow,{opacity:1,y:0,duration:d(.28)})
       .to(progress,{
         value:question.length,
@@ -143,8 +147,10 @@
       .call(()=>typing.classList.add("nb-typing-visible"))
       .to({}, {duration:noMotion?.1:1.55})
       .call(()=>typing.classList.remove("nb-typing-visible"))
+      .call(()=>{botRow.style.display="flex"})
       .to(botRow,{opacity:1,y:0,duration:d(.38)})
       .to({}, {duration:.25})
+      .call(()=>{product.style.display="flex"})
       .to(product,{opacity:1,y:0,duration:d(.42)})
       .to({}, {duration:4.4})
       .to(panel,{autoAlpha:0,y:12,scale:.985,duration:d(.3)})
@@ -162,10 +168,12 @@
     wait(()=>{
       showPanel();
       panel.style.display="flex";
+      panel.style.visibility="visible";
       animate(panel,{opacity:0,transform:"translateY(24px) scale(.96)"},{opacity:1,transform:"translateY(0) scale(1)"},520);
       if(welcome)animate(welcome,{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"translateY(0)"},320);
     },550);
     wait(()=>{
+      userRow.style.display="flex";
       userRow.style.opacity="1";
       userRow.style.transform="translateY(0)";
       let i=0;
@@ -177,10 +185,12 @@
     wait(()=>typing.classList.add("nb-typing-visible"),3250);
     wait(()=>{
       typing.classList.remove("nb-typing-visible");
+      botRow.style.display="flex";
       botRow.style.opacity="1";
       botRow.style.transform="translateY(0)";
     },5000);
     wait(()=>{
+      product.style.display="flex";
       product.style.opacity="1";
       product.style.transform="translateY(0)";
     },5450);
