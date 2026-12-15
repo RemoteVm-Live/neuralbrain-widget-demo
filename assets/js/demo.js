@@ -34,9 +34,6 @@
       steps: [
         {
           status: "در حال انتخاب پیشنهاد مناسب…",
-          ability: "recommend-products",
-          args: "category: laptop · use_case: programming",
-          result: "یک محصول پیشنهادی پیدا شد"
         }
       ],
       answer: "برای برنامه‌نویسی، این لپ‌تاپ با پردازنده قدرتمند، رم مناسب و حافظه SSD گزینه پیشنهادی ماست.",
@@ -48,15 +45,9 @@
       steps: [
         {
           status: "در حال جستجوی محصول…",
-          ability: "search-products",
-          args: "query: لپ‌تاپ برنامه‌نویسی",
-          result: "محصول نمونه با شناسه ۱۲۸۴ پیدا شد"
         },
         {
           status: "در حال بررسی موجودی انبار…",
-          ability: "get-product-stock",
-          args: "product_id: 1284",
-          result: "۷ عدد موجود · نتیجه نمایشی"
         }
       ],
       answer: "بله، طبق اطلاعات نمونه انبار، ۷ عدد از این محصول موجود است. برای نمایش واقعی، مقدار موجودی از فروشگاه خوانده می‌شود.",
@@ -68,15 +59,9 @@
       steps: [
         {
           status: "در حال دریافت سفارش‌های حساب کاربری…",
-          ability: "get-user-orders",
-          args: "limit: 3",
-          result: "سفارش نمایشی شماره ۲۰۴۸ پیدا شد"
         },
         {
           status: "در حال دریافت اطلاعات رهگیری…",
-          ability: "get-order-tracking",
-          args: "order_id: 2048",
-          result: "وضعیت: ارسال‌شده · کد رهگیری آزمایشی"
         }
       ],
       answer: "سفارش شما ارسال شده است. اطلاعات زیر کاملاً نمونه و ساختگی است و در فروشگاه واقعی فقط برای کاربر مجاز نمایش داده می‌شود.",
@@ -88,15 +73,9 @@
       steps: [
         {
           status: "در حال جستجوی دو محصول برای مقایسه…",
-          ability: "search-products",
-          args: "query: لپ‌تاپ برنامه‌نویسی · limit: 2",
-          result: "دو محصول نمونه با شناسه‌های ۱۲۸۴ و ۱۳۱۰ پیدا شدند"
         },
         {
           status: "در حال مقایسه مشخصات محصولات…",
-          ability: "compare-products",
-          args: "product_ids: [1284, 1310]",
-          result: "مشخصات و قیمت دو محصول دریافت شد"
         }
       ],
       answer: "مقایسه دو محصول بر اساس اطلاعات نمونه فروشگاه:",
@@ -139,17 +118,6 @@
     if (text) bubble.textContent = text;
     row.append(avatar, bubble);
     return { row, bubble };
-  }
-
-  function makeTrace(step) {
-    const trace = element("div", "nb-demo-tool-trace");
-    const heading = element("div", "nb-demo-trace-heading", "Tool Calling · ابزار انتخاب‌شده توسط مدل");
-    const ability = element("code", "nb-demo-ability", step.ability);
-    const args = element("div", "nb-demo-trace-args", "ورودی: " + step.args);
-    const execution = element("div", "nb-demo-trace-execution", "Ability API · اعتبارسنجی و اجرای callback");
-    const result = element("div", "nb-demo-trace-result", "نتیجه: " + step.result);
-    trace.append(heading, ability, args, execution, result);
-    return trace;
   }
 
   function makeProductCard() {
@@ -230,15 +198,14 @@
   const scenes = scenarios.map((scenario) => {
     const user = makeMessage("user", "");
     const bot = makeMessage("bot", scenario.answer);
-    const traceNodes = scenario.steps.map(makeTrace);
     const extra = makeExtra(scenario.extra);
-    const sceneNodes = [user.row, ...traceNodes, bot.row, extra];
+    const sceneNodes = [user.row, bot.row, extra];
     sceneNodes.forEach((node) => {
       node.classList.add("nb-demo-scene-node");
       node.style.display = "none";
       messages.appendChild(node);
     });
-    return { scenario, user, bot, traceNodes, extra, sceneNodes };
+    return { scenario, user, bot, extra, sceneNodes };
   });
 
   function clearSceneNodes() {
@@ -313,10 +280,7 @@
       typing.classList.add("nb-typing-visible");
       if (!await sleep(720, token)) return false;
       typing.classList.remove("nb-typing-visible");
-      const trace = scene.traceNodes[index];
-      messages.appendChild(trace);
-      reveal(trace);
-      if (!await sleep(520, token)) return false;
+      if (!await sleep(180, token)) return false;
     }
 
     messages.appendChild(scene.bot.row);
