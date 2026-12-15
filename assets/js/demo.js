@@ -261,6 +261,8 @@
     typing.classList.remove("nb-typing-visible");
     input.value = "";
     panel.classList.remove("nb-demo-panel-open");
+    wrap.classList.remove("nb-widget-open");
+    toggle.setAttribute("aria-expanded", "false");
     panel.style.display = "none";
     panel.setAttribute("aria-hidden", "true");
     messages.scrollTop = 0;
@@ -291,6 +293,8 @@
     const scenario = scene.scenario;
     resetScene();
     panel.style.display = "flex";
+    wrap.classList.add("nb-widget-open");
+    toggle.setAttribute("aria-expanded", "true");
     panel.setAttribute("aria-hidden", "false");
     void panel.offsetWidth;
     panel.classList.add("nb-demo-panel-open");
@@ -326,6 +330,8 @@
     panel.classList.remove("nb-demo-panel-open");
     await sleep(360, token);
     panel.style.display = "none";
+    wrap.classList.remove("nb-widget-open");
+    toggle.setAttribute("aria-expanded", "false");
     panel.setAttribute("aria-hidden", "true");
     return token === generation && !document.hidden;
   }
