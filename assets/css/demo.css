@@ -61,7 +61,6 @@ button,textarea{font:inherit}
 
 /* Four-scenario passive Ability API showcase. */
 .nb-demo-scene-node,
-.nb-demo-tool-trace,
 .nb-demo-extra {
   opacity: 0;
   transform: translateY(9px);
@@ -87,41 +86,6 @@ button,textarea{font:inherit}
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-}
-.nb-demo-tool-trace {
-  display: flex;
-  flex-direction: column;
-  align-self: stretch;
-  gap: 4px;
-  max-width: calc(100% - 40px);
-  margin: 0 40px 0 0;
-  padding: 8px 10px;
-  border: 1px solid #e1e7f0;
-  border-right: 3px solid #6366f1;
-  border-radius: 9px;
-  background: #fff;
-  direction: rtl;
-}
-.nb-demo-trace-heading,
-.nb-demo-trace-args,
-.nb-demo-trace-result,
-.nb-demo-trace-execution,
-.nb-demo-result-note {
-  font-size: 10px;
-  line-height: 1.6;
-  color: #64748b;
-}
-.nb-demo-ability {
-  align-self: flex-start;
-  direction: ltr;
-  color: #4f46e5;
-  background: #eef2ff;
-  border-radius: 5px;
-  padding: 2px 6px;
-  font: 600 10px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace;
-}
-.nb-demo-trace-result {
-  color: #16845b;
 }
 .nb-demo-result-card,
 .nb-demo-compare-card {
@@ -209,7 +173,6 @@ button,textarea{font:inherit}
     padding: 13px;
     gap: 10px;
   }
-  .nb-demo-tool-trace,
   .nb-demo-result-card,
   .nb-demo-compare-card {
     margin-right: 36px;
@@ -222,7 +185,6 @@ button,textarea{font:inherit}
 }
 @media (prefers-reduced-motion: reduce) {
   .nb-demo-scene-node,
-  .nb-demo-tool-trace,
   .nb-demo-extra,
   #nb-widget-window {
     transition: none !important;
