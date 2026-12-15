@@ -105,6 +105,7 @@ button,textarea{font:inherit}
 .nb-demo-trace-heading,
 .nb-demo-trace-args,
 .nb-demo-trace-result,
+.nb-demo-trace-execution,
 .nb-demo-result-note {
   font-size: 10px;
   line-height: 1.6;
