@@ -1,21 +1,38 @@
 # NeuralBrain Widget Demo
 
-Transparent, standalone animated showcase of the **NeuralBrain support widget**, intended to be embedded inside the NeuralBrain WordPress marketing site.
+A transparent, standalone animated showcase of the NeuralBrain support widget, intended for embedding in the NeuralBrain marketing site.
 
-## Important: widget only
+## Four automated scenarios
 
-- The page contains no simulated website, storefront, page header, hero, navigation, or decorative background.
-- The document canvas is transparent. Only the widget itself is rendered.
-- The widget is centered in the available embed area; it is not pinned to a fictional website viewport corner.
-- The widget opens automatically and plays a scripted conversation animation.
-- Visitors can still open/close the widget and type a local demo message.
-- The animation uses sample text and an illustrative product card; no real product data is fetched.
+1. Product recommendation — `recommend-products` and a laptop product card.
+2. Product stock — `search-products` followed by `get-product-stock`.
+3. Order tracking — `get-user-orders` followed by `get-order-tracking`.
+4. Product comparison — `compare-products`.
+
+All tool calls, arguments, products, stock quantities, orders, tracking details, prices, and comparison values are fictional demo data. No WordPress runtime, AJAX, API key, provider request, database, or real customer data is used. The order-tracking scene represents an authorized signed-in user for demonstration only.
+
+## Laptop image
+
+Upload the laptop image to:
+
+`assets/images/products/laptop.webp`
+
+The image is displayed with `object-fit: contain` and fixed intrinsic dimensions. If it has not been uploaded yet or fails to load, the card displays a small NeuralBrain fallback mark without breaking the layout.
+
+## Performance and responsive behavior
+
+- One shared widget and one small vanilla JavaScript controller power all four scenes.
+- GSAP and its CDN request have been removed; transitions use CSS and native timers.
+- Scenarios are rendered sequentially in the same widget rather than loading four independent widgets.
+- The animation pauses and resets while the document is hidden, then resumes when visible.
+- Reduced-motion preferences are respected.
+- Mobile widget height is increased while remaining constrained by the available viewport; the message area scrolls internally.
+- The demo remains passive: controls are disabled and cannot be clicked or typed into.
+- The document background remains transparent and contains no simulated storefront or site chrome.
 
 ## Integration
 
-Recommended iframe dimensions: about 420px wide × 760px high on desktop. Set the iframe width to 100% on smaller screens and keep a suitable height for the opened chat window.
-
-Example:
+Recommended iframe dimensions: about 420px wide × 760px high on desktop. On mobile, set width to 100% and provide enough iframe height for the taller widget.
 
 ```html
 <iframe
@@ -29,28 +46,11 @@ Example:
 
 The published URL depends on GitHub Pages being enabled for this repository. Alternatively deploy the repository root to Cloudflare Pages with no build command.
 
-## Technical scope
-
-- No WordPress runtime, AJAX, nonce, API key, provider request, database, or real customer data.
-- GSAP Timeline is loaded from jsDelivr; the rest is vanilla HTML/CSS/JavaScript.
-- RTL and Vazirmatn typography.
-- Responsive widget sizing and reduced-motion support.
-- No modifications to the production NeuralBrain plugin.
-
-## Production source
-
-Repository: https://github.com/RemoteVm-Live/neuralbrain
-
-Relevant source files reviewed:
-- `templates/chat/chat-widget.php`
-- `assets/css/widget.css`
-- `assets/js/widget.js` (reviewed for runtime coupling; not loaded by this static demo)
-
-Production revision used for the initial visual reference: `7f7194c5fc1aa2c6559a2204c30dfa94a74bb999`.
-
 ## Files
 
-- `index.html` — widget-only markup
-- `assets/css/demo.css` — transparent embed canvas and widget styling
-- `assets/js/demo.js` — autoplay animation and local interactions
-- `assets/images/` — local logo and assistant avatar assets
+- `index.html` — widget-only markup.
+- `assets/css/demo.css` — transparent canvas, widget styling, scenario traces, and responsive sizing.
+- `assets/js/demo.js` — four-scene autoplay controller and simulated tool-call flow.
+- `assets/images/` — local logo, assistant avatar, and the user-supplied laptop image.
+
+Production plugin source is not modified by this demo.

@@ -1,228 +1,356 @@
-(function(){
+(function () {
   "use strict";
-  const wrap=document.getElementById("nb-widget-wrap");
-  const panel=document.getElementById("nb-widget-window");
-  const toggle=document.getElementById("nb-widget-toggle");
-  const input=document.getElementById("nb-widget-input");
-  const messages=document.getElementById("nb-widget-messages");
-  const typing=document.getElementById("nb-widget-typing");
-  if(!wrap||!panel||!toggle||!input||!messages||!typing)return;
 
-  const question="برای لپ‌تاپ برنامه‌نویسی چه محصولی پیشنهاد می‌کنید؟";
-  const answer="برای برنامه‌نویسی، مدلی با پردازنده قدرتمند، رم کافی و حافظه SSD انتخاب مناسبی است. این پیشنهاد را بررسی کنید:";
-  const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let timeline=null;
-  let fallbackTimers=[];
-  let typingInterval=null;
+  const wrap = document.getElementById("nb-widget-wrap");
+  const panel = document.getElementById("nb-widget-window");
+  const toggle = document.getElementById("nb-widget-toggle");
+  const input = document.getElementById("nb-widget-input");
+  const messages = document.getElementById("nb-widget-messages");
+  const typing = document.getElementById("nb-widget-typing");
+  const statusText = typing && typing.querySelector(".nb-widget-status-text");
 
-  // The demo is a passive animation: controls are visible but never interactive.
-  wrap.setAttribute("aria-label","نمایش انیمیشنی ویجت پشتیبانی NeuralBrain");
-  wrap.querySelectorAll("button,textarea").forEach(el=>{
-    el.disabled=true;
-    el.tabIndex=-1;
-    el.setAttribute("aria-hidden","true");
+  if (!wrap || !panel || !toggle || !input || !messages || !typing || !statusText) return;
+
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const laptopImage = "assets/images/products/laptop.webp";
+  const welcome = messages.querySelector(".nb-welcome");
+  const newChat = messages.querySelector(".nb-widget-newchat-fab");
+  let generation = 0;
+  let timers = new Set();
+  let typingIntervals = new Set();
+
+  // Passive showcase: visible controls are intentionally non-interactive.
+  wrap.setAttribute("aria-label", "نمایش انیمیشنی ویجت پشتیبانی NeuralBrain");
+  wrap.querySelectorAll("button, textarea").forEach((element) => {
+    element.disabled = true;
+    element.tabIndex = -1;
+    element.setAttribute("aria-hidden", "true");
   });
-  wrap.style.pointerEvents="none";
+  wrap.style.pointerEvents = "none";
 
-  const welcome=messages.querySelector(".nb-welcome");
-  const newChat=messages.querySelector(".nb-widget-newchat-fab");
-
-  function makeMessage(role){
-    const row=document.createElement("div");
-    row.className="nb-msg "+(role==="user"?"nb-msg-user":"nb-msg-bot");
-    const avatar=document.createElement("div");
-    avatar.className="nb-msg-avatar";
-    if(role!=="user"){
-      const img=document.createElement("img");
-      img.src="assets/images/widgetbot.svg";
-      img.alt="";
-      avatar.appendChild(img);
+  const scenarios = [
+    {
+      id: "recommend",
+      question: "برای لپ‌تاپ برنامه‌نویسی چه محصولی پیشنهاد می‌کنید؟",
+      steps: [
+        {
+          status: "در حال انتخاب پیشنهاد مناسب…",
+          ability: "recommend-products",
+          args: "category: laptop · use_case: programming",
+          result: "یک محصول پیشنهادی پیدا شد"
+        }
+      ],
+      answer: "برای برنامه‌نویسی، این لپ‌تاپ با پردازنده قدرتمند، رم مناسب و حافظه SSD گزینه پیشنهادی ماست.",
+      extra: "product"
+    },
+    {
+      id: "stock",
+      question: "موجودی این لپ‌تاپ را بررسی می‌کنید؟",
+      steps: [
+        {
+          status: "در حال جستجوی محصول…",
+          ability: "search-products",
+          args: "query: لپ‌تاپ برنامه‌نویسی",
+          result: "محصول نمونه با شناسه ۱۲۸۴ پیدا شد"
+        },
+        {
+          status: "در حال بررسی موجودی انبار…",
+          ability: "get-product-stock",
+          args: "product_id: 1284",
+          result: "۷ عدد موجود · نتیجه نمایشی"
+        }
+      ],
+      answer: "بله، طبق اطلاعات نمونه انبار، ۷ عدد از این محصول موجود است. برای نمایش واقعی، مقدار موجودی از فروشگاه خوانده می‌شود.",
+      extra: "stock"
+    },
+    {
+      id: "tracking",
+      question: "وضعیت سفارش اخیر من چیست؟",
+      steps: [
+        {
+          status: "در حال دریافت سفارش‌های حساب کاربری…",
+          ability: "get-user-orders",
+          args: "limit: 3",
+          result: "سفارش نمایشی شماره ۲۰۴۸ پیدا شد"
+        },
+        {
+          status: "در حال دریافت اطلاعات رهگیری…",
+          ability: "get-order-tracking",
+          args: "order_id: 2048",
+          result: "وضعیت: ارسال‌شده · کد رهگیری آزمایشی"
+        }
+      ],
+      answer: "سفارش شما ارسال شده است. اطلاعات زیر کاملاً نمونه و ساختگی است و در فروشگاه واقعی فقط برای کاربر مجاز نمایش داده می‌شود.",
+      extra: "tracking"
+    },
+    {
+      id: "compare",
+      question: "این دو لپ‌تاپ را با هم مقایسه می‌کنید؟",
+      steps: [
+        {
+          status: "در حال مقایسه مشخصات محصولات…",
+          ability: "compare-products",
+          args: "product_ids: [1284, 1310]",
+          result: "مشخصات و قیمت دو محصول دریافت شد"
+        }
+      ],
+      answer: "مقایسه دو محصول بر اساس اطلاعات فروشگاه:",
+      extra: "comparison"
     }
-    const bubble=document.createElement("div");
-    bubble.className="nb-msg-bubble";
-    bubble.dir="auto";
-    row.append(avatar,bubble);
-    return row;
+  ];
+
+  function sleep(milliseconds, token) {
+    return new Promise((resolve) => {
+      if (document.hidden || token !== generation) {
+        resolve(false);
+        return;
+      }
+      const id = window.setTimeout(() => {
+        timers.delete(id);
+        resolve(token === generation && !document.hidden);
+      }, reducedMotion ? Math.min(milliseconds, 80) : milliseconds);
+      timers.add(id);
+    });
   }
 
-  function makeProduct(){
-    const group=document.createElement("div");
-    group.className="nb-widget-products-mini";
-    const card=document.createElement("div");
-    card.className="nb-product-mini-card";
-    const thumb=document.createElement("div");
-    thumb.className="nb-mini-thumb";
-    thumb.textContent="NB";
-    const details=document.createElement("div");
-    details.className="nb-mini-details";
-    const name=document.createElement("div");
-    name.className="nb-mini-name";
-    name.textContent="لپ‌تاپ مناسب برنامه‌نویسی";
-    const price=document.createElement("div");
-    price.className="nb-mini-price";
-    price.textContent="نمونه نمایشی · اطلاعات فرضی";
-    const link=document.createElement("span");
-    link.className="nb-mini-btn";
-    link.textContent="مشاهده جزئیات";
-    details.append(name,price,link);
-    card.append(thumb,details);
+  function element(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function makeMessage(role, text) {
+    const row = element("div", "nb-msg " + (role === "user" ? "nb-msg-user" : "nb-msg-bot"));
+    const avatar = element("div", "nb-msg-avatar");
+    if (role !== "user") {
+      const image = element("img");
+      image.src = "assets/images/widgetbot.svg";
+      image.alt = "";
+      avatar.appendChild(image);
+    }
+    const bubble = element("div", "nb-msg-bubble");
+    bubble.dir = "auto";
+    if (text) bubble.textContent = text;
+    row.append(avatar, bubble);
+    return { row, bubble };
+  }
+
+  function makeTrace(step) {
+    const trace = element("div", "nb-demo-tool-trace");
+    const heading = element("div", "nb-demo-trace-heading", "فراخوانی ابزار · Ability API");
+    const ability = element("code", "nb-demo-ability", step.ability);
+    const args = element("div", "nb-demo-trace-args", step.args);
+    const result = element("div", "nb-demo-trace-result", "نتیجه: " + step.result);
+    trace.append(heading, ability, args, result);
+    return trace;
+  }
+
+  function makeProductCard() {
+    const group = element("div", "nb-widget-products-mini nb-demo-extra");
+    const card = element("div", "nb-product-mini-card");
+    const thumb = element("div", "nb-mini-thumb");
+    const fallback = element("span", "nb-mini-thumb-fallback", "NB");
+    const image = element("img", "nb-mini-product-image");
+    image.src = laptopImage;
+    image.alt = "تصویر لپ‌تاپ پیشنهادی";
+    image.width = 120;
+    image.height = 90;
+    image.loading = "lazy";
+    image.decoding = "async";
+    image.addEventListener("error", () => {
+      image.hidden = true;
+      fallback.hidden = false;
+    }, { once: true });
+    image.addEventListener("load", () => {
+      fallback.hidden = true;
+    }, { once: true });
+    thumb.append(image, fallback);
+
+    const details = element("div", "nb-mini-details");
+    details.append(
+      element("div", "nb-mini-name", "لپ‌تاپ مناسب برنامه‌نویسی"),
+      element("div", "nb-mini-price", "نمونه نمایشی · اطلاعات فرضی"),
+      element("span", "nb-mini-btn", "مشاهده جزئیات")
+    );
+    card.append(thumb, details);
     group.appendChild(card);
     return group;
   }
 
-  // Create all animation targets before constructing the GSAP timeline.
-  const userRow=makeMessage("user");
-  const botRow=makeMessage("bot");
-  const product=makeProduct();
-  const userBubble=userRow.querySelector(".nb-msg-bubble");
-  const botBubble=botRow.querySelector(".nb-msg-bubble");
+  function makeExtra(type) {
+    if (type === "product") return makeProductCard();
 
-  function resetScene(){
-    if(typingInterval){clearInterval(typingInterval);typingInterval=null}
+    if (type === "stock") {
+      const card = element("div", "nb-demo-result-card nb-demo-extra");
+      card.append(
+        element("span", "nb-demo-result-label", "موجودی نمونه"),
+        element("strong", "nb-demo-stock-value", "۷ عدد"),
+        element("small", "nb-demo-result-note", "اطلاعات فرضی برای نمایش قابلیت")
+      );
+      return card;
+    }
+
+    if (type === "tracking") {
+      const card = element("div", "nb-demo-result-card nb-demo-extra");
+      card.append(
+        element("span", "nb-demo-result-label", "سفارش #۲۰۴۸ · نمونه"),
+        element("strong", "nb-demo-tracking-status", "ارسال‌شده"),
+        element("small", "nb-demo-result-note", "کد رهگیری: DEMO-2048 · شرکت حمل نمایشی")
+      );
+      return card;
+    }
+
+    const card = element("div", "nb-demo-compare-card nb-demo-extra");
+    const table = element("table", "nb-demo-compare-table");
+    const rows = [
+      ["ویژگی", "مدل A", "مدل B"],
+      ["پردازنده", "Core i7", "Core i5"],
+      ["حافظه RAM", "۱۶ گیگابایت", "۸ گیگابایت"],
+      ["حافظه", "۱ ترابایت SSD", "۵۱۲ گیگابایت SSD"],
+      ["قیمت نمونه", "۴۲ میلیون", "۳۵ میلیون"]
+    ];
+    rows.forEach((row, index) => {
+      const tr = document.createElement("tr");
+      row.forEach((value) => {
+        tr.appendChild(element(index === 0 ? "th" : "td", "", value));
+      });
+      table.appendChild(tr);
+    });
+    card.append(table, element("small", "nb-demo-result-note", "مشخصات و قیمت‌ها کاملاً فرضی هستند."));
+    return card;
+  }
+
+  const scenes = scenarios.map((scenario) => {
+    const user = makeMessage("user", "");
+    const bot = makeMessage("bot", scenario.answer);
+    const traceNodes = scenario.steps.map(makeTrace);
+    const extra = makeExtra(scenario.extra);
+    const sceneNodes = [user.row, ...traceNodes, bot.row, extra];
+    sceneNodes.forEach((node) => {
+      node.classList.add("nb-demo-scene-node");
+      node.style.display = "none";
+      messages.appendChild(node);
+    });
+    return { scenario, user, bot, traceNodes, extra, sceneNodes };
+  });
+
+  function clearSceneNodes() {
+    scenes.forEach((scene) => {
+      scene.sceneNodes.forEach((node) => {
+        node.classList.remove("nb-demo-visible");
+        node.style.display = "none";
+      });
+    });
+  }
+
+  function resetScene() {
+    clearSceneNodes();
     messages.replaceChildren();
-    if(newChat)messages.appendChild(newChat);
-    if(welcome)messages.appendChild(welcome);
-    messages.append(userRow,botRow,product);
-    userBubble.textContent="";
-    botBubble.textContent=answer;
-    userRow.style.display="none";
-    userRow.style.opacity="0";
-    userRow.style.transform="translateY(10px)";
-    botRow.style.display="none";
-    botRow.style.opacity="0";
-    botRow.style.transform="translateY(10px)";
-    product.style.display="none";
-    product.style.opacity="0";
-    product.style.transform="translateY(10px)";
-    if(welcome){welcome.style.opacity="0";welcome.style.transform="translateY(8px)"}
+    if (newChat) messages.appendChild(newChat);
+    if (welcome) {
+      welcome.classList.remove("nb-demo-visible");
+      messages.appendChild(welcome);
+    }
     typing.classList.remove("nb-typing-visible");
-    input.value="";
-    wrap.classList.remove("nb-widget-open");
-    panel.style.display="none";
-    panel.style.opacity="0";
-    panel.style.visibility="hidden";
-    panel.style.transform="translateY(18px) scale(.96)";
-    toggle.querySelector(".nb-icon-chat").style.opacity="1";
-    toggle.querySelector(".nb-icon-close").style.opacity="0";
+    input.value = "";
+    panel.classList.remove("nb-demo-panel-open");
+    panel.style.display = "none";
+    panel.setAttribute("aria-hidden", "true");
+    messages.scrollTop = 0;
   }
 
-  function showPanel(){
-    wrap.classList.add("nb-widget-open");
-    panel.style.display="flex";
-    panel.style.visibility="visible";
-    toggle.querySelector(".nb-icon-chat").style.opacity="0";
-    toggle.querySelector(".nb-icon-close").style.opacity="1";
-  }
-  function hidePanel(){
-    wrap.classList.remove("nb-widget-open");
-    toggle.querySelector(".nb-icon-chat").style.opacity="1";
-    toggle.querySelector(".nb-icon-close").style.opacity="0";
+  function reveal(node) {
+    node.style.display = "flex";
+    // Force style calculation before adding the transition class.
+    void node.offsetWidth;
+    node.classList.add("nb-demo-visible");
+    messages.scrollTop = messages.scrollHeight;
   }
 
-  function buildTimeline(){
-    const g=window.gsap;
-    const tl=g.timeline({paused:true,repeat:-1,repeatDelay:1.8,defaults:{ease:"power2.out"}});
-    const noMotion=reduced;
-    const d=(n)=>noMotion?0:n;
-    const progress={value:0};
-
-    tl.call(()=>{progress.value=0;resetScene()})
-      .to({}, {duration:.55})
-      .call(showPanel)
-      .fromTo(panel,
-        {autoAlpha:0,y:24,scale:.96},
-        {autoAlpha:1,y:0,scale:1,duration:d(.52)}
-      )
-      .to(welcome,{opacity:1,y:0,duration:d(.32)})
-      .to({}, {duration:.42})
-      .call(()=>{userRow.style.display="flex"})
-      .to(userRow,{opacity:1,y:0,duration:d(.28)})
-      .to(progress,{
-        value:question.length,
-        duration:d(1.65),
-        ease:"none",
-        onUpdate:()=>{userBubble.textContent=question.slice(0,Math.floor(progress.value))}
-      })
-      .to({}, {duration:.18})
-      .call(()=>typing.classList.add("nb-typing-visible"))
-      .to({}, {duration:noMotion?.1:1.55})
-      .call(()=>typing.classList.remove("nb-typing-visible"))
-      .call(()=>{botRow.style.display="flex"})
-      .to(botRow,{opacity:1,y:0,duration:d(.38)})
-      .to({}, {duration:.25})
-      .call(()=>{product.style.display="flex"})
-      .to(product,{opacity:1,y:0,duration:d(.42)})
-      .to({}, {duration:4.4})
-      .to(panel,{autoAlpha:0,y:12,scale:.985,duration:d(.3)})
-      .call(()=>{panel.style.display="none";hidePanel()});
-    return tl;
+  async function typeText(target, text, token) {
+    target.textContent = "";
+    if (reducedMotion) {
+      target.textContent = text;
+      return token === generation;
+    }
+    for (let index = 0; index < text.length; index += 1) {
+      if (!await sleep(34, token)) return false;
+      target.textContent += text[index];
+      messages.scrollTop = messages.scrollHeight;
+    }
+    return true;
   }
 
-  function fallbackCycle(){
+  async function playScenario(scene, token) {
+    const scenario = scene.scenario;
     resetScene();
-    const wait=(fn,ms)=>fallbackTimers.push(setTimeout(fn,reduced?20:ms));
-    const animate=(el,from,to,duration)=>{
-      if(reduced){Object.assign(el.style,to);return}
-      el.animate([from,to],{duration,easing:"ease-out",fill:"forwards"});
-    };
-    wait(()=>{
-      showPanel();
-      panel.style.display="flex";
-      panel.style.visibility="visible";
-      animate(panel,{opacity:0,transform:"translateY(24px) scale(.96)"},{opacity:1,transform:"translateY(0) scale(1)"},520);
-      if(welcome)animate(welcome,{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"translateY(0)"},320);
-    },550);
-    wait(()=>{
-      userRow.style.display="flex";
-      userRow.style.opacity="1";
-      userRow.style.transform="translateY(0)";
-      let i=0;
-      typingInterval=setInterval(()=>{
-        userBubble.textContent=question.slice(0,++i);
-        if(i>=question.length){clearInterval(typingInterval);typingInterval=null}
-      },reduced?1:55);
-    },1450);
-    wait(()=>typing.classList.add("nb-typing-visible"),3250);
-    wait(()=>{
+    panel.style.display = "flex";
+    panel.setAttribute("aria-hidden", "false");
+    void panel.offsetWidth;
+    panel.classList.add("nb-demo-panel-open");
+    if (!await sleep(420, token)) return false;
+
+    if (welcome) welcome.classList.add("nb-demo-visible");
+    if (!await sleep(450, token)) return false;
+
+    messages.appendChild(scene.user.row);
+    reveal(scene.user.row);
+    if (!await typeText(scene.user.bubble, scenario.question, token)) return false;
+
+    for (let index = 0; index < scenario.steps.length; index += 1) {
+      const step = scenario.steps[index];
+      statusText.textContent = step.status;
+      typing.classList.add("nb-typing-visible");
+      if (!await sleep(720, token)) return false;
       typing.classList.remove("nb-typing-visible");
-      botRow.style.display="flex";
-      botRow.style.opacity="1";
-      botRow.style.transform="translateY(0)";
-    },5000);
-    wait(()=>{
-      product.style.display="flex";
-      product.style.opacity="1";
-      product.style.transform="translateY(0)";
-    },5450);
-    wait(()=>{
-      animate(panel,{opacity:1,transform:"translateY(0) scale(1)"},{opacity:0,transform:"translateY(12px) scale(.985)"},300);
-      wait(()=>{panel.style.display="none";hidePanel();fallbackCycle()},350);
-    },9900);
+      const trace = scene.traceNodes[index];
+      messages.appendChild(trace);
+      reveal(trace);
+      if (!await sleep(520, token)) return false;
+    }
+
+    messages.appendChild(scene.bot.row);
+    reveal(scene.bot.row);
+    if (!await sleep(220, token)) return false;
+
+    messages.appendChild(scene.extra);
+    reveal(scene.extra);
+    if (!await sleep(3000, token)) return false;
+
+    panel.classList.remove("nb-demo-panel-open");
+    await sleep(360, token);
+    panel.style.display = "none";
+    panel.setAttribute("aria-hidden", "true");
+    return token === generation && !document.hidden;
   }
 
-  function start(){
-    resetScene();
-    if(window.gsap){
-      timeline=buildTimeline();
-      if(!document.hidden)timeline.play(0);
-    }else if(!document.hidden){
-      fallbackCycle();
+  async function runCycle() {
+    const token = generation;
+    while (token === generation && !document.hidden) {
+      for (const scene of scenes) {
+        if (!await playScenario(scene, token)) return;
+        if (!await sleep(650, token)) return;
+      }
     }
   }
 
-  document.addEventListener("visibilitychange",()=>{
-    if(timeline){
-      if(document.hidden)timeline.pause();
-      else timeline.play();
-    }else if(document.hidden){
-      fallbackTimers.forEach(clearTimeout);
-      fallbackTimers=[];
-      if(typingInterval){clearInterval(typingInterval);typingInterval=null}
-    }else{
-      fallbackCycle();
+  function stopTimers() {
+    timers.forEach((id) => window.clearTimeout(id));
+    timers.clear();
+    typingIntervals.forEach((id) => window.clearInterval(id));
+    typingIntervals.clear();
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    generation += 1;
+    stopTimers();
+    if (document.hidden) {
+      resetScene();
+    } else {
+      runCycle();
     }
   });
 
-  if(document.readyState==="complete")start();
-  else window.addEventListener("load",start,{once:true});
+  if (!document.hidden) runCycle();
 })();
