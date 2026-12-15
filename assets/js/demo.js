@@ -78,8 +78,8 @@
     if(!window.gsap)return null;
     const g=window.gsap;
     const tl=g.timeline({paused:true,repeat:-1,repeatDelay:2,defaults:{ease:"power2.out"}});
-    const speed=reduced?0:1;
-    tl.call(resetScene)
+    const typingProgress={value:0};
+    tl.call(()=>{typingProgress.value=0;resetScene()})
       .to({}, {duration:.65})
       .call(showPanel)
       .fromTo(panel,{autoAlpha:0,y:22,scale:.95},{autoAlpha:1,y:0,scale:1,duration:reduced?0:.55})
@@ -87,11 +87,7 @@
       .to({}, {duration:.55})
       .call(()=>{userRow=makeMessage("", "user")})
       .fromTo(userRow,{opacity:0,y:12},{opacity:1,y:0,duration:reduced?0:.28})
-      .call(()=>{
-        const bubble=userRow.querySelector(".nb-msg-bubble");
-        const progress={n:0};
-        tl.to(progress,{n:question.length,duration:reduced?0:1.55,ease:"none",onUpdate:()=>{bubble.textContent=question.slice(0,Math.floor(progress.n))}});
-      })
+      .to(typingProgress,{value:question.length,duration:reduced?0:1.55,ease:"none",onUpdate:()=>{if(userRow){const bubble=userRow.querySelector(".nb-msg-bubble");bubble.textContent=question.slice(0,Math.floor(typingProgress.value))}}})
       .to({}, {duration:.12})
       .call(()=>typing.classList.add("nb-typing-visible"))
       .to({}, {duration:reduced?.08:1.65})
@@ -123,8 +119,8 @@
   }
   function start(){
     resetScene();
-    if(window.gsap){timeline=buildTimeline();timeline.play(0)}
-    else startFallback();
+    if(window.gsap){timeline=buildTimeline();if(!document.hidden)timeline.play(0)}
+    else if(!document.hidden)startFallback();
   }
   document.addEventListener("visibilitychange",()=>{
     hidden=document.hidden;
