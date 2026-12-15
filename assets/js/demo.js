@@ -7,9 +7,6 @@
   const send=document.getElementById("nb-widget-send");
   const messages=document.getElementById("nb-widget-messages");
   const typing=document.getElementById("nb-widget-typing");
-  const playBtn=document.getElementById("demo-play");
-  const pauseBtn=document.getElementById("demo-pause");
-  const replayBtn=document.getElementById("demo-replay");
   if(!wrap||!toggle||!messages)return;
 
   const welcomeHTML='<div class="nb-msg nb-msg-bot nb-welcome"><div class="nb-msg-avatar"><img src="assets/images/widgetbot.svg" alt=""></div><div class="nb-msg-bubble" dir="auto">سلام! من دستیار هوشمند هستم.<br>چطور می‌تونم کمکتون کنم؟</div></div>';
@@ -89,7 +86,6 @@
       .to({}, {duration:wait(0.35)})
       .call(()=>addProductCard())
       .to({}, {duration:wait(3.2)});
-    tl.eventCallback("onComplete",()=>{playBtn.textContent="پخش مجدد"});
     return tl;
   }
   function startDemo(){
@@ -97,11 +93,7 @@
     if(!timeline)return;
     userPaused=false;manuallyInteracted=false;
     timeline.restart();
-    playBtn.textContent="در حال پخش…";
   }
-  playBtn.addEventListener("click",()=>{if(!timeline||timeline.progress()===1)startDemo();else{userPaused=false;timeline.play();}});
-  pauseBtn.addEventListener("click",()=>{userPaused=true;if(timeline)timeline.pause();playBtn.textContent="ادامه پخش"});
-  replayBtn.addEventListener("click",startDemo);
 
   const observer=new IntersectionObserver(entries=>{
     intersectionVisible=entries[0].isIntersecting;
