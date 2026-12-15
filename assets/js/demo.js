@@ -16,8 +16,7 @@
   const welcome = messages.querySelector(".nb-welcome");
   const newChat = messages.querySelector(".nb-widget-newchat-fab");
   let generation = 0;
-  let timers = new Set();
-  let typingIntervals = new Set();
+  const timers = new Set();
 
   // Passive showcase: visible controls are intentionally non-interactive.
   wrap.setAttribute("aria-label", "نمایش انیمیشنی ویجت پشتیبانی NeuralBrain");
@@ -88,13 +87,19 @@
       question: "این دو لپ‌تاپ را با هم مقایسه می‌کنید؟",
       steps: [
         {
+          status: "در حال جستجوی دو محصول برای مقایسه…",
+          ability: "search-products",
+          args: "query: لپ‌تاپ برنامه‌نویسی · limit: 2",
+          result: "دو محصول نمونه با شناسه‌های ۱۲۸۴ و ۱۳۱۰ پیدا شدند"
+        },
+        {
           status: "در حال مقایسه مشخصات محصولات…",
           ability: "compare-products",
           args: "product_ids: [1284, 1310]",
           result: "مشخصات و قیمت دو محصول دریافت شد"
         }
       ],
-      answer: "مقایسه دو محصول بر اساس اطلاعات فروشگاه:",
+      answer: "مقایسه دو محصول بر اساس اطلاعات نمونه فروشگاه:",
       extra: "comparison"
     }
   ];
@@ -138,11 +143,12 @@
 
   function makeTrace(step) {
     const trace = element("div", "nb-demo-tool-trace");
-    const heading = element("div", "nb-demo-trace-heading", "فراخوانی ابزار · Ability API");
+    const heading = element("div", "nb-demo-trace-heading", "Tool Calling · ابزار انتخاب‌شده توسط مدل");
     const ability = element("code", "nb-demo-ability", step.ability);
-    const args = element("div", "nb-demo-trace-args", step.args);
+    const args = element("div", "nb-demo-trace-args", "ورودی: " + step.args);
+    const execution = element("div", "nb-demo-trace-execution", "Ability API · اعتبارسنجی و اجرای callback");
     const result = element("div", "nb-demo-trace-result", "نتیجه: " + step.result);
-    trace.append(heading, ability, args, result);
+    trace.append(heading, ability, args, execution, result);
     return trace;
   }
 
@@ -262,7 +268,6 @@
 
   function reveal(node) {
     node.style.display = "flex";
-    // Force style calculation before adding the transition class.
     void node.offsetWidth;
     node.classList.add("nb-demo-visible");
     messages.scrollTop = messages.scrollHeight;
@@ -338,8 +343,6 @@
   function stopTimers() {
     timers.forEach((id) => window.clearTimeout(id));
     timers.clear();
-    typingIntervals.forEach((id) => window.clearInterval(id));
-    typingIntervals.clear();
   }
 
   document.addEventListener("visibilitychange", () => {
