@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#6366f1">
+  <meta name="description" content="دموی تعاملی ویجت پشتیبانی هوشمند NeuralBrain">
+  <title>دموی ویجت NeuralBrain</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/demo.css">
+</head>
+<body>
+  <main class="demo-shell">
+    <header class="demo-topbar">
+      <a class="brand" href="#" aria-label="NeuralBrain">
+        <img src="assets/images/logo.svg" alt="">
+        <span>NeuralBrain</span>
+      </a>
+      <div class="demo-controls" aria-label="کنترل دمو">
+        <button id="demo-play" type="button">پخش</button>
+        <button id="demo-pause" type="button">توقف</button>
+        <button id="demo-replay" type="button">اجرای مجدد</button>
+      </div>
+    </header>
+    <section class="demo-intro">
+      <p class="eyebrow">SMART SUPPORT WIDGET</p>
+      <h1>پشتیبانی هوشمند، همیشه در دسترس</h1>
+      <p>نمایش تعاملی رابط واقعی ویجت NeuralBrain؛ از شروع گفتگو تا پاسخ هوشمند و معرفی محصول.</p>
+      <span class="demo-hint">برای مشاهده، دکمه شناور چت را انتخاب کنید یا دمو را پخش کنید.</span>
+    </section>
+  </main>
+
+  <div id="nb-widget-wrap" class="nb-widget-bottom-right" style="--nb-primary:#6366f1">
+    <div id="nb-widget-window" role="dialog" aria-label="پنجره چت پشتیبانی" aria-hidden="true">
+      <div class="nb-widget-header">
+        <div class="nb-widget-header-info">
+          <div class="nb-widget-avatar"><img src="assets/images/logo.svg" alt=""></div>
+          <div class="nb-widget-header-text">
+            <strong>پشتیبانی آنلاین</strong>
+            <span>چطور می‌تونم کمکتون کنم؟</span>
+          </div>
+        </div>
+        <div class="nb-widget-header-actions">
+          <button class="nb-widget-header-close" id="nb-widget-close-btn" aria-label="بستن چت">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="nb-widget-messages" id="nb-widget-messages" role="log" aria-live="polite">
+        <button class="nb-widget-newchat-fab" id="nb-widget-new-chat-btn" aria-label="گفتگوی جدید" title="گفتگوی جدید">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          <span class="nb-newchat-label">گفتگوی جدید</span>
+        </button>
+        <div class="nb-msg nb-msg-bot nb-welcome">
+          <div class="nb-msg-avatar"><img src="assets/images/widgetbot.svg" alt=""></div>
+          <div class="nb-msg-bubble" dir="auto">سلام! من دستیار هوشمند هستم.<br>چطور می‌تونم کمکتون کنم؟</div>
+        </div>
+      </div>
+
+      <div class="nb-widget-typing" id="nb-widget-typing" aria-hidden="true">
+        <div class="nb-msg-avatar"><img src="assets/images/widgetbot.svg" alt=""></div>
+        <div class="nb-typing-indicator">
+          <span class="nb-typing-dots"><span></span><span></span><span></span></span>
+          <span class="nb-widget-status-text">در حال بررسی درخواست شما…</span>
+        </div>
+      </div>
+
+      <div class="nb-widget-footer">
+        <div class="nb-widget-input-row">
+          <textarea id="nb-widget-input" class="nb-widget-textarea" placeholder="... پیام خود را بنویسید" rows="1" maxlength="2000" aria-label="پیام شما"></textarea>
+          <button id="nb-widget-send" aria-label="ارسال پیام" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+          </button>
+        </div>
+        <div class="nb-widget-demo-caption">Powered by NeuralBrain</div>
+      </div>
+    </div>
+    <button id="nb-widget-toggle" aria-label="باز کردن چت پشتیبانی" aria-expanded="false" type="button">
+      <svg class="nb-icon-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <svg class="nb-icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+  <script src="assets/js/demo.js" defer></script>
+</body>
+</html>
