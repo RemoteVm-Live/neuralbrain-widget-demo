@@ -1,1 +1,236 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="NeuralBrain AI"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c4b5fd"/><stop offset="1" stop-color="#6d28d9"/></linearGradient></defs><circle cx="32" cy="32" r="29" fill="url(#g)"/><ellipse cx="32" cy="34" rx="22" ry="16" fill="#171126"/><ellipse cx="24" cy="33" rx="4" ry="6" fill="#e9d5ff"/><ellipse cx="40" cy="33" rx="4" ry="6" fill="#e9d5ff"/><path d="M25 44q7 5 14 0" fill="none" stroke="#c4b5fd" stroke-width="2" stroke-linecap="round"/><circle cx="48" cy="10" r="3" fill="#a855f7"/></svg>
+
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 200 200"
+     width="48" height="48"
+     role="img"
+     aria-label="NeuralBrain AI Thinking">
+
+  <defs>
+    <radialGradient id="nb-aura">
+      <stop offset="0%" stop-color="#A020FF" stop-opacity=".32"/>
+      <stop offset="65%" stop-color="#7415B8" stop-opacity=".10"/>
+      <stop offset="100%" stop-color="#7415B8" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="nb-shell" cx="32%" cy="22%" r="85%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="32%" stop-color="#E7D7FF"/>
+      <stop offset="70%" stop-color="#A66BEE"/>
+      <stop offset="100%" stop-color="#421071"/>
+    </radialGradient>
+
+    <radialGradient id="nb-face" cx="45%" cy="35%" r="75%">
+      <stop offset="0%" stop-color="#21152F"/>
+      <stop offset="65%" stop-color="#100B1B"/>
+      <stop offset="100%" stop-color="#05030A"/>
+    </radialGradient>
+
+    <linearGradient id="nb-eye" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="35%" stop-color="#E7C2FF"/>
+      <stop offset="100%" stop-color="#A52EFF"/>
+    </linearGradient>
+
+    <filter id="nb-glow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="2.5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <filter id="nb-thought-glow" x="-150%" y="-150%" width="400%" height="400%">
+      <feGaussianBlur stdDeviation="2" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <clipPath id="nb-face-clip">
+      <ellipse cx="100" cy="97" rx="68" ry="51"/>
+    </clipPath>
+  </defs>
+
+  <!-- Ambient aura -->
+  <ellipse cx="100" cy="100" rx="94" ry="94"
+           fill="url(#nb-aura)">
+    <animate attributeName="opacity"
+             values=".65;1;.65"
+             dur="4s" repeatCount="indefinite"/>
+  </ellipse>
+
+  <!-- Thinking particles -->
+  <g id="nb-thinking" filter="url(#nb-thought-glow)">
+
+    <circle cx="139" cy="27" r="2.5" fill="#FFFFFF">
+      <animate attributeName="opacity"
+               values=".15;1;.15"
+               dur="2.4s"
+               repeatCount="indefinite"/>
+      <animate attributeName="r"
+               values="1.5;3;1.5"
+               dur="2.4s"
+               repeatCount="indefinite"/>
+    </circle>
+
+    <circle cx="151" cy="17" r="3" fill="#C77AFF">
+      <animate attributeName="opacity"
+               values=".1;.9;.1"
+               dur="2.4s"
+               begin=".4s"
+               repeatCount="indefinite"/>
+      <animate attributeName="r"
+               values="2;3.5;2"
+               dur="2.4s"
+               begin=".4s"
+               repeatCount="indefinite"/>
+    </circle>
+
+    <circle cx="166" cy="11" r="2" fill="#E7C2FF">
+      <animate attributeName="opacity"
+               values=".1;1;.1"
+               dur="2.4s"
+               begin=".8s"
+               repeatCount="indefinite"/>
+      <animate attributeName="r"
+               values="1.5;2.8;1.5"
+               dur="2.4s"
+               begin=".8s"
+               repeatCount="indefinite"/>
+    </circle>
+
+    <!-- Neural connection -->
+    <path d="M139 27 Q148 20 151 17 Q160 10 166 11"
+          fill="none"
+          stroke="#B65AFF"
+          stroke-width="1"
+          stroke-dasharray="2 4"
+          opacity=".6">
+      <animate attributeName="opacity"
+               values=".2;.8;.2"
+               dur="2.4s"
+               repeatCount="indefinite"/>
+    </path>
+  </g>
+
+  <!-- Floating avatar -->
+  <g id="nb-orb">
+
+    <animateTransform attributeName="transform"
+      type="translate"
+      values="0 0;0 -2.5;0 0;0 1.5;0 0"
+      dur="6s" repeatCount="indefinite"/>
+
+    <!-- Outer shell -->
+    <circle cx="100" cy="95" r="73"
+            fill="url(#nb-shell)"
+            stroke="#C99AFF"
+            stroke-width="1.2"/>
+
+    <!-- Shell highlight -->
+    <path d="M42 76 Q49 32 100 25
+             Q145 23 162 62
+             Q133 43 100 47
+             Q66 47 42 76Z"
+          fill="#FFFFFF" opacity=".22"/>
+
+    <!-- Dark face -->
+    <ellipse cx="100" cy="97" rx="68" ry="51"
+             fill="url(#nb-face)"
+             stroke="#7135A0"
+             stroke-width="1.4"/>
+
+    <!-- Face reflection -->
+    <path d="M45 79 Q62 49 104 47
+             Q129 46 145 59
+             Q104 53 78 67
+             Q59 77 45 79Z"
+          fill="#FFFFFF" opacity=".07"/>
+
+    <!-- Thinking eyes -->
+    <g clip-path="url(#nb-face-clip)">
+
+      <g id="nb-eye-track">
+
+        <!-- Eye gaze movement -->
+        <animateTransform
+          attributeName="transform"
+          type="translate"
+          values="0 0; -4 -5; -5 -7; -3 -5; 0 0; 1 -1; 0 0"
+          keyTimes="0;.15;.35;.48;.65;.8;1"
+          dur="5.5s"
+          repeatCount="indefinite"/>
+
+        <!-- Left eye -->
+        <g filter="url(#nb-glow)">
+          <ellipse cx="74" cy="97"
+                   rx="10" ry="13"
+                   fill="url(#nb-eye)">
+            <animate attributeName="ry"
+              values="13;13;13;1;13;13"
+              keyTimes="0;.42;.45;.48;.51;1"
+              dur="5.2s"
+              repeatCount="indefinite"/>
+          </ellipse>
+
+          <!-- Right eye -->
+          <ellipse cx="126" cy="97"
+                   rx="10" ry="13"
+                   fill="url(#nb-eye)">
+            <animate attributeName="ry"
+              values="13;13;13;1;13;13"
+              keyTimes="0;.42;.45;.48;.51;1"
+              dur="5.2s"
+              repeatCount="indefinite"/>
+          </ellipse>
+        </g>
+
+        <!-- Eye highlights -->
+        <g fill="#FFFFFF" opacity=".9">
+          <circle cx="71" cy="91" r="2.3"/>
+          <circle cx="123" cy="91" r="2.3"/>
+        </g>
+
+      </g>
+    </g>
+
+    <!-- Side light details -->
+    <path d="M27 83 Q17 96 27 109"
+          stroke="#C17BFF"
+          stroke-width="2"
+          fill="none"
+          opacity=".8"/>
+
+    <path d="M173 83 Q183 96 173 109"
+          stroke="#C17BFF"
+          stroke-width="2"
+          fill="none"
+          opacity=".8"/>
+
+    <!-- Bottom reflection -->
+    <path d="M55 143 Q100 167 145 143"
+          fill="none"
+          stroke="#D8B5FF"
+          stroke-width="2"
+          opacity=".35"/>
+
+  </g>
+
+  <!-- Breathing aura ring -->
+  <circle cx="100" cy="95" r="76"
+          fill="none"
+          stroke="#A42AFF"
+          stroke-width="1">
+    <animate attributeName="r"
+      values="74;79;74"
+      dur="4s"
+      repeatCount="indefinite"/>
+
+    <animate attributeName="opacity"
+      values=".15;.55;.15"
+      dur="4s"
+      repeatCount="indefinite"/>
+  </circle>
+
+</svg>
