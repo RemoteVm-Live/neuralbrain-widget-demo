@@ -1,40 +1,56 @@
 # NeuralBrain Widget Demo
 
-Standalone animated demonstration of the **NeuralBrain support widget**. This repository is intentionally separate from the WordPress plugin.
+Transparent, standalone animated showcase of the **NeuralBrain support widget**, intended to be embedded inside the NeuralBrain WordPress marketing site.
 
-## Scope
+## Important: widget only
 
-- Shows only the support widget UI. It does not simulate a WooCommerce storefront.
-- Recreates the widget's visible structure and styling from the production source, with demo-only static content.
-- Uses GSAP Timeline (CDN) and vanilla JavaScript for the scripted conversation.
+- The page contains no simulated website, storefront, page header, hero, navigation, or decorative background.
+- The document canvas is transparent. Only the widget itself is rendered.
+- The widget is centered in the available embed area; it is not pinned to a fictional website viewport corner.
+- The widget opens automatically and plays a scripted conversation animation.
+- Visitors can still open/close the widget and type a local demo message.
+- The animation uses sample text and an illustrative product card; no real product data is fetched.
+
+## Integration
+
+Recommended iframe dimensions: about 420px wide × 760px high on desktop. Set the iframe width to 100% on smaller screens and keep a suitable height for the opened chat window.
+
+Example:
+
+```html
+<iframe
+  src="https://RemoteVm-Live.github.io/neuralbrain-widget-demo/"
+  title="دموی ویجت پشتیبانی NeuralBrain"
+  loading="lazy"
+  style="display:block;width:100%;max-width:420px;height:760px;margin:0 auto;border:0;background:transparent;overflow:hidden"
+  allow="clipboard-write"
+></iframe>
+```
+
+The published URL depends on GitHub Pages being enabled for this repository. Alternatively deploy the repository root to Cloudflare Pages with no build command.
+
+## Technical scope
+
 - No WordPress runtime, AJAX, nonce, API key, provider request, database, or real customer data.
-- Product card is illustrative placeholder content, not a live product result.
-- Includes manual open/close, message input, replay, pause/resume, responsive layout, RTL, and reduced-motion handling.
+- GSAP Timeline is loaded from jsDelivr; the rest is vanilla HTML/CSS/JavaScript.
+- RTL and Vazirmatn typography.
+- Responsive widget sizing and reduced-motion support.
+- No modifications to the production NeuralBrain plugin.
 
-## Source of truth
+## Production source
 
-Production repository: https://github.com/RemoteVm-Live/neuralbrain
+Repository: https://github.com/RemoteVm-Live/neuralbrain
 
-Source files inspected:
+Relevant source files reviewed:
 - `templates/chat/chat-widget.php`
 - `assets/css/widget.css`
-- `assets/js/widget.js` (reviewed for runtime coupling; deliberately not loaded by this demo)
+- `assets/js/widget.js` (reviewed for runtime coupling; not loaded by this static demo)
 
-Source revision: `7f7194c5fc1aa2c6559a2204c30dfa94a74bb999` (2026-12-11).
+Production revision used for the initial visual reference: `7f7194c5fc1aa2c6559a2204c30dfa94a74bb999`.
 
-The standalone markup and CSS are a presentation-only adaptation of the production widget. Keep the original plugin untouched. When the production widget UI changes, review and sync only the relevant markup/styles/assets here.
+## Files
 
-## Run locally
-
-Open `index.html` in a modern browser, or serve this directory with any static HTTP server. GSAP is loaded from jsDelivr; the demo otherwise has no build step.
-
-## Deploy
-
-This is a static site and can be deployed with GitHub Pages or Cloudflare Pages. For Cloudflare Pages, use the repository root as the output directory; no build command is required.
-
-## Structure
-
-- `index.html` — isolated widget markup and demo shell
-- `assets/css/demo.css` — widget styling and responsive demo layout
-- `assets/js/demo.js` — deterministic demo sequence and controls
-- `assets/images/` — local demo brand/avatar SVGs
+- `index.html` — widget-only markup
+- `assets/css/demo.css` — transparent embed canvas and widget styling
+- `assets/js/demo.js` — autoplay animation and local interactions
+- `assets/images/` — local logo and assistant avatar assets
